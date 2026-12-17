@@ -329,7 +329,7 @@ export default function RegistroPeritus() {
             </div>
 
             <p className="mt-6 text-white/70 text-sm">
-              Hemos enviado tus credenciales de acceso a tu correo electrónico.
+              Ya puedes iniciar sesión con tu correo y la contraseña que elegiste. Te enviamos la confirmación a tu correo electrónico.
             </p>
 
             <a

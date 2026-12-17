@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRegistroForAuth } from '@/lib/db/registroPeritus';
+import { allowAttempt, clearAttempts, clientIp } from '@/lib/auth/rateLimit';
 import { comparePassword } from '@/lib/auth/passwords';
-import { signToken } from '@/lib/auth/jwt';
+import { randomBytes, createHash } from 'crypto';
+import { query } from '@/lib/db';
+import { getExpertUserIdForRegistro } from '@/lib/db/registroPeritus';
 
 export async function POST(request: NextRequest) {
   try {
@@ -28,6 +31,9 @@ export async function POST(request: NextRequest) {
     }
 
     const correo = email.trim().toLowerCase();
+    if (!allowAttempt(`login:${correo}`, 8, 15 * 60 * 1000) || !allowAttempt(`loginip:${clientIp(request)}`, 32, 15 * 60 * 1000)) {
+      return NextResponse.json({ success: false, error: 'Demasiados intentos. Espera unos minutos.' }, { status: 429 });
+    }
     const perito = await getRegistroForAuth(correo);
 
     if (!perito) {
@@ -46,23 +52,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Email o contrasena incorrectos' }, { status: 401 });
     }
 
-    const token = await signToken({
-      sub: perito.id,
-      role: 'cliente',
-      displayName: perito.nombreApellido ?? '',
-    });
-
+    // Un solo perito, un solo panel: tras validar la contraseña elegida en el registro, se entrega un
+    // código de un solo uso (60 s) con el que CNP abre la sesión y lleva al perito a su Panel.
+    clearAttempts(`login:${correo}`);
+    const userId = await getExpertUserIdForRegistro(perito.id);
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, error: 'Tu cuenta aún no está habilitada en la plataforma. Contacta a soporte.' },
+        { status: 403 }
+      );
+    }
+    const code = randomBytes(32).toString('base64url');
+    await query(
+      `INSERT INTO login_handoff (code_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '60 seconds')`,
+      [createHash('sha256').update(code).digest('hex'), userId],
+    );
+    const cnpUrl = (process.env.CNP_APP_URL || 'https://cnp.com.co').replace(/\/$/, '');
     const response = NextResponse.json({
       success: true,
-      data: { role: 'cliente', displayName: perito.nombreApellido, userId: perito.id },
-    });
-
-    response.cookies.set('crm-token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
+      data: { redirect: `${cnpUrl}/api/auth/handoff?code=${code}`, displayName: perito.nombreApellido },
     });
 
     return response;

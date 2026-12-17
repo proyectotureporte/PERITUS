@@ -28,7 +28,7 @@ export async function sendPeritusWelcomeEmail({
   const emailFrom = process.env.EMAIL_FROM || 'Peritus <contacto@peritus.com.co>'
   const replyTo = process.env.EMAIL_REPLY_TO || 'contacto@peritus.com.co'
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://peritus.com.co'
-  const portalUrl = `${baseUrl}/portal/login`
+  const portalUrl = `${baseUrl}/login`
 
   const { data, error } = await getResend().emails.send({
     from: emailFrom,

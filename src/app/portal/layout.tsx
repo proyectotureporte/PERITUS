@@ -9,7 +9,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
   const pathname = usePathname();
 
   if (
-    pathname === '/portal/login' ||
+    pathname === '/login' ||
     pathname === '/portal/change-password' ||
     pathname === '/portal/cotizaciones'
   ) {
@@ -32,7 +32,7 @@ function PortalAuthLayout({ children }: { children: React.ReactNode }) {
     }
     if (loading) return;
     if (!user || user.role !== 'cliente') {
-      router.replace('/portal/login');
+      router.replace('/login');
     } else if (user.mustChangePassword) {
       router.replace('/portal/change-password');
     } else {
@@ -68,7 +68,7 @@ function PortalAuthLayout({ children }: { children: React.ReactNode }) {
             <button
               onClick={async () => {
                 await fetch('/api/auth/logout', { method: 'POST' });
-                router.replace('/portal/login');
+                router.replace('/login');
               }}
               className="flex items-center gap-1.5 text-sm text-white hover:text-white/80 transition-colors"
             >

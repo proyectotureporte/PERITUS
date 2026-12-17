@@ -1,11 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Mail, Lock, Loader2, AlertCircle } from 'lucide-react';
 
-export default function PortalLoginPage() {
-  const router = useRouter();
+export default function PeritosLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -29,7 +27,8 @@ export default function PortalLoginPage() {
         return;
       }
 
-      router.replace('/portal/cases');
+      // El Panel de Perito vive en CNP | PERITUS: entrada directa con el código de un solo uso.
+      window.location.assign(data.data.redirect);
     } catch {
       setError('Error de conexion');
     } finally {
@@ -54,7 +53,7 @@ export default function PortalLoginPage() {
           <div className="h-1 w-full bg-[#d4a843]" />
 
           <div className="px-8 pb-8 pt-8">
-            <h1 className="mb-1 text-center text-xl font-bold text-white">Portal Cliente</h1>
+            <h1 className="mb-1 text-center text-xl font-bold text-white">Portal de peritos</h1>
             <p className="mb-8 text-center text-sm text-white/60">Acceso exclusivo para peritos registrados</p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
