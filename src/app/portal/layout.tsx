@@ -10,8 +10,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
   if (
     pathname === '/login' ||
-    pathname === '/portal/change-password' ||
-    pathname === '/portal/cotizaciones'
+    pathname === '/portal/change-password'
   ) {
     return <>{children}</>;
   }
@@ -26,10 +25,6 @@ function PortalAuthLayout({ children }: { children: React.ReactNode }) {
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
-    if (pathname === '/portal/cotizaciones') {
-      setChecked(true);
-      return;
-    }
     if (loading) return;
     if (!user || user.role !== 'cliente') {
       router.replace('/login');
@@ -39,10 +34,6 @@ function PortalAuthLayout({ children }: { children: React.ReactNode }) {
       setChecked(true);
     }
   }, [user, loading, router, pathname]);
-
-  if (pathname === '/portal/cotizaciones') {
-    return <>{children}</>;
-  }
 
   if (loading || !checked) {
     return (
