@@ -101,11 +101,9 @@ export async function POST(request: NextRequest) {
     const experienceYears = experienceRangeToYears(experiencia as ExperienceRange)
     const profesionLabel = EXPERT_CATEGORY_LABELS[macroCategoria as ExpertCategory]
 
-    // IDs y credenciales de acceso al CRM (rol perito). El login del PORTAL usa la
-    // contraseña ELEGIDA (registro_peritus.contrasena_hash), no esta CNPxxxx.
+    // Un solo perito, una sola contraseña: la ELEGIDA en el registro. Se guarda igual en
+    // registro_peritus (login de peritus.com.co) y en crm_user (login único de CNP | PERITUS).
     const crmUserId = newId()
-    const portalPassword = `CNP${crmUserId.slice(-4)}`
-    const portalPasswordHash = await bcrypt.hash(portalPassword, 10)
     const contrasenaHash = await bcrypt.hash(contrasena, 10)
 
     let peritusId = ''
@@ -122,14 +120,14 @@ export async function POST(request: NextRequest) {
           if (foundUser.rows.length > 0) {
             userId = foundUser.rows[0].id
             await db.query(
-              `UPDATE crm_user SET password_hash = $1, role = 'perito', must_change_password = TRUE WHERE id = $2`,
-              [portalPasswordHash, userId],
+              `UPDATE crm_user SET password_hash = $1, role = 'perito', must_change_password = FALSE WHERE id = $2`,
+              [contrasenaHash, userId],
             )
           } else {
             await db.query(
               `INSERT INTO crm_user (id, username, email, display_name, phone, password_hash, role, active, must_change_password)
-               VALUES ($1, $2, $2, $3, $4, $5, 'perito', TRUE, TRUE)`,
-              [userId, correo, nombreApellido, celular, portalPasswordHash],
+               VALUES ($1, $2, $2, $3, $4, $5, 'perito', TRUE, FALSE)`,
+              [userId, correo, nombreApellido, celular, contrasenaHash],
             )
           }
 
@@ -214,7 +212,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       peritusId,
-      portalPassword,
       message: 'Registro exitoso',
     }, { status: 201 })
   } catch (error) {

@@ -178,7 +178,7 @@ export default function PeritoPage() {
                 ÚNETE A NOSOTROS
               </a>
               <a
-                href="/portal/login"
+                href="/login"
                 className="inline-block px-10 py-4 bg-gold text-white font-bold rounded-lg hover:opacity-90 transition-opacity text-base sm:text-lg uppercase tracking-wide"
               >
                 Inicia sesión

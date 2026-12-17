@@ -5,9 +5,12 @@ import { verifyToken } from '@/lib/auth/jwt';
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // La URL anterior del acceso de peritos sigue funcionando.
+  if (pathname === '/portal/login') return NextResponse.redirect(new URL('/login', request.url));
+
   // Allow public routes
   if (
-    pathname === '/portal/login' ||
+    pathname === '/login' ||
     pathname === '/portal/change-password' ||
     pathname === '/portal/cotizaciones' ||
     pathname.startsWith('/api/auth/') ||
@@ -26,11 +29,11 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith('/portal')) {
     const token = request.cookies.get('crm-token')?.value;
     if (!token) {
-      return NextResponse.redirect(new URL('/portal/login', request.url));
+      return NextResponse.redirect(new URL('/login', request.url));
     }
     const payload = await verifyToken(token);
     if (!payload || payload.role !== 'cliente') {
-      const response = NextResponse.redirect(new URL('/portal/login', request.url));
+      const response = NextResponse.redirect(new URL('/login', request.url));
       response.cookies.delete('crm-token');
       return response;
     }
