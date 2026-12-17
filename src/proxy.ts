@@ -12,10 +12,8 @@ export async function proxy(request: NextRequest) {
   if (
     pathname === '/login' ||
     pathname === '/portal/change-password' ||
-    pathname === '/portal/cotizaciones' ||
     pathname.startsWith('/api/auth/') ||
     pathname.startsWith('/api/cotizacion') ||
-    pathname.startsWith('/api/portal/cotizaciones/') ||
     pathname.startsWith('/api/registro-peritus') ||
     // Server-to-server desde el panel /santiago (se auto-protege con
     // x-content-secret === CONTENT_ADMIN_SECRET dentro del handler)
