@@ -40,8 +40,11 @@ export async function POST(
     const userName = request.headers.get('x-user-name');
     const userRole = request.headers.get('x-user-role') || '';
 
+    // El autor se guarda con su usuario de la plataforma (la sesión de Peritus lleva el id de su registro).
+    let uploadedById = userId;
     if (userRole === 'cliente') {
-      const { owns } = await verifyExpertOwnsCase(userId || '', id);
+      const { owns, expertUserId } = await verifyExpertOwnsCase(userId || '', id);
+      uploadedById = expertUserId;
       if (!owns) {
         return NextResponse.json({ success: false, error: 'No tiene acceso a este caso' }, { status: 403 });
       }
@@ -63,8 +66,8 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'Archivo requerido' }, { status: 400 });
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      return NextResponse.json({ success: false, error: 'El archivo excede el limite de 10MB' }, { status: 400 });
+    if (file.size > 50 * 1024 * 1024) {
+      return NextResponse.json({ success: false, error: 'El archivo excede el límite de 50 MB' }, { status: 400 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -72,7 +75,7 @@ export async function POST(
 
     const created = await createCaseDocument({
       caseId: id,
-      uploadedById: userId,
+      uploadedById,
       uploadedByName: userName || 'Cliente',
       category,
       fileUrl: asset.url,

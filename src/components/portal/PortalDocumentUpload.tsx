@@ -8,7 +8,7 @@ interface PortalDocumentUploadProps {
   onUploadComplete: () => void;
 }
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
 function formatFileSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -27,7 +27,7 @@ export default function PortalDocumentUpload({ caseId, onUploadComplete }: Porta
   const handleFile = useCallback((f: File) => {
     setError('');
     if (f.size > MAX_FILE_SIZE) {
-      setError('El archivo excede el limite de 10MB');
+      setError('El archivo excede el límite de 50 MB');
       return;
     }
     setFile(f);
@@ -117,7 +117,7 @@ export default function PortalDocumentUpload({ caseId, onUploadComplete }: Porta
                 selecciona
               </button>
             </p>
-            <p className="text-xs text-white mt-1">Maximo 10MB</p>
+            <p className="text-xs text-white mt-1">Máximo 50 MB</p>
           </>
         )}
         <input
