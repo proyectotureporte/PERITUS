@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { useDocumentosEnVivo } from '@/hooks/useDocumentosEnVivo';
 import { use } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
@@ -76,32 +77,32 @@ export default function PortalCaseDetailPage({
     }
   }, [id]);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const [caseRes, quotesRes, eventsRes, docsRes] = await Promise.all([
-          fetch(`/api/cases/${id}`),
-          fetch(`/api/cases/${id}/quotes`),
-          fetch(`/api/cases/${id}/events`),
-          fetch(`/api/cases/${id}/documents`),
-        ]);
-        const caseJson = await caseRes.json();
-        const quotesJson = await quotesRes.json();
-        const eventsJson = await eventsRes.json();
-        const docsJson = await docsRes.json();
+  const load = useCallback(async () => {
+    try {
+      const [caseRes, quotesRes, eventsRes, docsRes] = await Promise.all([
+        fetch(`/api/cases/${id}`),
+        fetch(`/api/cases/${id}/quotes`),
+        fetch(`/api/cases/${id}/events`),
+        fetch(`/api/cases/${id}/documents`),
+      ]);
+      const caseJson = await caseRes.json();
+      const quotesJson = await quotesRes.json();
+      const eventsJson = await eventsRes.json();
+      const docsJson = await docsRes.json();
 
-        if (caseJson.success) setCaseData(caseJson.data);
-        if (quotesJson.success) setQuotes(quotesJson.data || []);
-        if (eventsJson.success) setEvents(eventsJson.data || []);
-        if (docsJson.success) setDocuments(docsJson.data || []);
-      } catch {
-        /* ignore */
-      } finally {
-        setLoading(false);
-      }
+      if (caseJson.success) setCaseData(caseJson.data);
+      if (quotesJson.success) setQuotes(quotesJson.data || []);
+      if (eventsJson.success) setEvents(eventsJson.data || []);
+      if (docsJson.success) setDocuments(docsJson.data || []);
+    } catch {
+      /* ignore */
+    } finally {
+      setLoading(false);
     }
-    load();
   }, [id]);
+
+  useEffect(() => { void load(); }, [load]);
+  useDocumentosEnVivo(() => void load(), id);
 
   if (loading) {
     return (
@@ -295,7 +296,7 @@ export default function PortalCaseDetailPage({
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ rejectionReason: reason }),
                               });
-                              window.location.reload();
+                              await load();
                             }}
                           >
                             Rechazar
@@ -304,7 +305,7 @@ export default function PortalCaseDetailPage({
                             className="px-3 py-1.5 rounded-lg text-sm font-medium bg-[#d4a843] text-[#0a2a6e] hover:bg-[#c49a30] transition-colors"
                             onClick={async () => {
                               await fetch(`/api/quotes/${q._id}/approve`, { method: 'POST' });
-                              window.location.reload();
+                              await load();
                             }}
                           >
                             Aprobar

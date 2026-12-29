@@ -20,7 +20,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://maps.google.com",
       "font-src 'self' data:",
-      "connect-src 'self' https://api.restaurar.co",
+      "connect-src 'self' wss://peritus.com.co wss://www.peritus.com.co https://api.restaurar.co",
       "frame-src 'self' https://maps.google.com https://www.google.com",
       "object-src 'none'",
       "base-uri 'self'",

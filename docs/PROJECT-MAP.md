@@ -53,7 +53,7 @@
 - Compartidas con CNP: `crm_user`, `expert` (directorio de peritos que lista CNP en /crm/experts), `cases`, `quote`, `case_event`, `case_document`, `registro_peritus` (+ columna `user_id`→crm_user, migración 003), `crm_client`, `schema_migrations`
 
 ## Realtime
-No hay (CNP tiene WS; PERITUS no usa ninguno).
+`server.js` (reemplaza `next start`; acepta `-p`) sirve Next y el WebSocket `/ws` (sesión `crm-token`). Los disparadores de la migración 028 de CNP avisan por `NOTIFY cnp_documentos`; `realtime-documentos.js` los escucha y cada perito recibe solo los avisos de los casos que tiene asignados. En el navegador: `useDocumentosEnVivo(recargar, caseId?)`. nginx necesita `location = /ws` con las cabeceras Upgrade.
 
 ## Gotchas conocidos
 - `.env.local` local sin `DATABASE_URL` → dev local rompe en cualquier query.
