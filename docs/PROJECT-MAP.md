@@ -7,7 +7,7 @@
 | VPS | `ssh restaurar` (82.223.109.156), carpeta `/var/www/peritus`, PM2 `peritus` |
 | BD | PostgreSQL local del VPS, base **`cnp` (COMPARTIDA con CNP)**, rol `peritus_user` |
 | Email | Resend, FROM `Peritus <contacto@peritus.com.co>` |
-| Archivos | Sanity CDN (proyecto `fbva5pcb`), solo assets |
+| Archivos | Disco del VPS (`/srv/archivos/files/fbva5pcb/production`, compartido con CNP; código `src/lib/archivos/`); enlaces firmados con `ARCHIVOS_CLAVE`, servidos por nginx en `/archivos/`. Los 3 videos de `/perito` son públicos |
 | CI/CD | NO hay GitHub Actions: deploy manual por SSH |
 
 ## Páginas
@@ -30,10 +30,10 @@
 | POST `/api/auth/logout` | pública | borra cookie |
 | GET `/api/auth/me` | pública | lee cookie; mustChangePassword siempre false |
 | POST `/api/cotizacion` | pública | Zod; INSERT cotizacion |
-| POST `/api/registro-peritus` | pública | multipart; crea **crm_user (rol 'perito') + expert (directorio, 'pendiente') + registro_peritus (`user_id`→crm_user)** en transacción; **ya NO crea crm_client**; sube CV a Sanity; email credenciales (CNPxxxx) |
+| POST `/api/registro-peritus` | pública | multipart; crea **crm_user (rol 'perito') + expert (directorio, 'pendiente') + registro_peritus (`user_id`→crm_user)** en transacción; **ya NO crea crm_client**; guarda el CV en el almacén de archivos; email credenciales (CNPxxxx) |
 | GET `/api/cases` | JWT | lista casos del clientId del usuario |
 | GET `/api/cases/[id]` | JWT | ownership check (verifyClientOwnsCase) |
-| GET/POST `/api/cases/[id]/documents` | JWT | ownership check; POST sube archivo (10MB max) a Sanity + case_document |
+| GET/POST `/api/cases/[id]/documents` | JWT | ownership check; POST sube archivo (10MB max) al almacén de archivos + case_document |
 | GET `/api/cases/[id]/events` | JWT | ownership check |
 | GET `/api/cases/[id]/quotes` | JWT | ownership check |
 | POST `/api/quotes/[id]/approve` | JWT | ownership check (`verifyExpertOwnsCase` → assigned_expert_id) |

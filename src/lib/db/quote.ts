@@ -1,5 +1,6 @@
 import { query, queryOne, buildInsert, buildUpdate, newId, pruneUndefined, nestedObj } from './pool';
 import type { Quote, QuoteStatus } from '@/lib/types';
+import { enlaceFirmado } from '@/lib/archivos/almacen';
 
 const approvedByObj = nestedObj('ab', { _id: 'ab.id', displayName: 'ab.display_name' });
 const createdByObj = nestedObj('cb', { _id: 'cb.id', displayName: 'cb.display_name' });
@@ -23,10 +24,11 @@ const JOINS = `
 `;
 
 export async function listCaseQuotes(caseId: string): Promise<Quote[]> {
-  return query<Quote>(
+  const cotizaciones = await query<Quote>(
     `SELECT ${SELECT} FROM quote q ${JOINS} WHERE q.case_id = $1 ORDER BY q.version DESC`,
     [caseId],
   );
+  return cotizaciones.map((q) => (q.quoteDocumentUrl ? { ...q, quoteDocumentUrl: enlaceFirmado(q.quoteDocumentUrl) } : q));
 }
 
 export async function getQuoteById(id: string): Promise<Quote | null> {

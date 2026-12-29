@@ -1,5 +1,6 @@
 import { query, queryOne, buildInsert, buildUpdate, newId, pruneUndefined, nestedObj } from './pool';
 import type { CaseDocument, DocumentCategory } from '@/lib/types';
+import { enlaceFirmado } from '@/lib/archivos/almacen';
 
 const uploadedByObj = nestedObj('u', { _id: 'u.id', displayName: 'u.display_name' });
 
@@ -14,26 +15,31 @@ const SELECT = `
 
 const FROM = `FROM case_document d LEFT JOIN crm_user u ON u.id = d.uploaded_by_id`;
 
+/** Sale con enlace firmado: es el que abre el navegador. */
+function conEnlace<T extends CaseDocument | null>(d: T): T {
+  return d?.fileUrl ? { ...d, fileUrl: enlaceFirmado(d.fileUrl) } : d;
+}
+
 export async function listCaseDocuments(caseId: string, category = ''): Promise<CaseDocument[]> {
-  return query<CaseDocument>(
+  return (await query<CaseDocument>(
     `SELECT ${SELECT} ${FROM}
      WHERE d.case_id = $1 AND ($2 = '' OR d.category = $2::document_category)
      ORDER BY d.created_at DESC`,
     [caseId, category],
-  );
+  )).map(conEnlace);
 }
 
 export async function listClientVisibleDocuments(caseId: string): Promise<CaseDocument[]> {
-  return query<CaseDocument>(
+  return (await query<CaseDocument>(
     `SELECT ${SELECT} ${FROM}
      WHERE d.case_id = $1 AND d.is_visible_to_client = TRUE
      ORDER BY d.created_at DESC`,
     [caseId],
-  );
+  )).map(conEnlace);
 }
 
 export async function getCaseDocumentById(id: string): Promise<CaseDocument | null> {
-  return queryOne<CaseDocument>(`SELECT ${SELECT} ${FROM} WHERE d.id = $1`, [id]);
+  return conEnlace(await queryOne<CaseDocument>(`SELECT ${SELECT} ${FROM} WHERE d.id = $1`, [id]));
 }
 
 export async function countCaseDocuments(caseId: string): Promise<number> {
